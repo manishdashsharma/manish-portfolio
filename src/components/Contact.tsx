@@ -1,264 +1,165 @@
+import { ChangeEvent, FormEvent, useState } from 'react';
+import { email as contactEmail, socialLinks } from '../data/social';
+import MixiStage from './MixiStage';
 
-import React, { useState } from 'react';
-import { useInView } from 'react-intersection-observer';
-import { Send, Github, Linkedin, Mail, Twitter } from 'lucide-react';
-import { cn } from '../lib/utils';
-import { toast } from 'sonner';
+const FORM_ENDPOINT =
+  'https://script.google.com/macros/s/AKfycbyNfPnU5sEqJ9ck671Cv0xH-Psfp8kQQe_R8nPuSgKVoBqie4eKXqBxwlcT1TJK_aWc/exec';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^[+]?[1-9]\d{0,15}$/;
 
-const Contact: React.FC = () => {
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
+const emptyForm = { name: '', email: '', phone: '', message: '' };
+const initialNote = {
+  text: 'Leave an email or a phone number, whichever you prefer.',
+  isError: false,
+};
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    message: ''
-  });
+const fields = [
+  { id: 'name', label: 'Name', type: 'text', autoComplete: 'name', width: 'sm:col-span-2' },
+  { id: 'email', label: 'Email', type: 'email', autoComplete: 'email', width: '' },
+  { id: 'phone', label: 'Phone', type: 'tel', autoComplete: 'tel', width: '' },
+] as const;
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+const findError = ({ name, email, phone, message }: typeof emptyForm) => {
+  if (!name.trim()) return 'Add your name so I know who is writing.';
+  if (!email.trim() && !phone.trim()) return 'Add an email or a phone number so I can reply.';
+  if (email.trim() && !EMAIL_PATTERN.test(email.trim())) return 'That email address looks incomplete.';
+  if (phone.trim() && !PHONE_PATTERN.test(phone.replace(/[\s\-()]/g, ''))) {
+    return 'That phone number does not look right.';
+  }
+  if (!message.trim()) return 'Write a short message before sending.';
+  return null;
+};
 
-  // Replace this with your actual Google Apps Script Web App URL
-  const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyNfPnU5sEqJ9ck671Cv0xH-Psfp8kQQe_R8nPuSgKVoBqie4eKXqBxwlcT1TJK_aWc/exec';
+const Contact = () => {
+  const [form, setForm] = useState(emptyForm);
+  const [note, setNote] = useState(initialNote);
+  const [isAwake, setIsAwake] = useState(false);
+  const [isSending, setIsSending] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = event.target;
+    setIsAwake(true);
+    setForm((previous) => ({ ...previous, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!formData.email.trim() && !formData.phone.trim()) {
-      toast.error("Please provide either an email address or phone number.");
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const error = findError(form);
+    if (error) {
+      setNote({ text: error, isError: true });
       return;
     }
 
-    if (formData.email.trim()) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(formData.email)) {
-        toast.error("Please enter a valid email address.");
-        return;
-      }
-    }
-
-    if (formData.phone.trim()) {
-      const phoneRegex = /^[+]?[1-9][\d]{0,15}$/;
-      const cleanPhone = formData.phone.replace(/[\s\-()]/g, '');
-      if (!phoneRegex.test(cleanPhone)) {
-        toast.error("Please enter a valid phone number.");
-        return;
-      }
-    }
-
-    setIsSubmitting(true);
-
+    setIsSending(true);
     try {
-      await fetch(GOOGLE_SCRIPT_URL, {
+      await fetch(FORM_ENDPOINT, {
         method: 'POST',
         mode: 'no-cors',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
       });
-
-      toast.success("Message sent successfully! I'll get back to you soon.");
-      setFormData({ name: '', email: '', phone: '', message: '' });
-
-    } catch (error) {
-      console.error('Error submitting form:', error);
-      toast.error("Failed to send message. Please try again or contact me directly.");
+      setNote({ text: "Message sent. I'll get back to you soon.", isError: false });
+      setForm(emptyForm);
+    } catch {
+      setNote({ text: `That did not send. Please email me at ${contactEmail}.`, isError: true });
     } finally {
-      setIsSubmitting(false);
+      setIsSending(false);
     }
   };
 
   return (
-    <section id="contact" className="section-padding border-t-2 border-ink grid-texture">
-      <div className="container mx-auto container-padding max-w-4xl">
-        <div className="mb-20">
-          <p className="text-xs font-mono font-bold text-coral tracking-widest uppercase mb-3">
-            /06 — Contact
+    <section id="contact" className="bg-deep text-white panel-top page-gutter py-10 lg:py-14">
+      <div className="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+        <div>
+          <h2 className="section-title">{isAwake ? "Let's talk!" : 'Wake Mixi up'}</h2>
+          <p className="mt-3 max-w-[30em] text-base font-medium">
+            {isAwake
+              ? "He's up. Have a project in mind or want to collaborate? Tell us everything."
+              : 'He naps until someone has a project in mind. Start typing and he gets to work.'}
           </p>
-          <h2 className="font-display text-4xl md:text-6xl tracking-tight mb-6">
-            Let's Talk
-          </h2>
-          <p className="max-w-2xl text-ink/70 leading-relaxed text-lg">
-            Have a project in mind or want to discuss collaborations?
-            Let's explore how we can work together.
-          </p>
+          <MixiStage
+            label={isAwake ? 'Mixi awake and waving' : 'Mixi asleep'}
+            isAsleep={!isAwake}
+            className="w-full max-w-[300px] aspect-[5/4]"
+          />
+          <ul className="mt-2 flex flex-wrap gap-x-5 text-[15px] font-bold">
+            <li>
+              <a href={`mailto:${contactEmail}`} className="nav-link text-butter">
+                {contactEmail}
+              </a>
+            </li>
+            {socialLinks.map((link) => (
+              <li key={link.name}>
+                <a href={link.href} target="_blank" rel="noopener noreferrer" className="nav-link">
+                  {link.name}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div ref={ref} className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <div
-            className={cn(
-              "opacity-0 transform -translate-x-10 transition-all duration-700",
-              inView && "opacity-100 translate-x-0"
-            )}
-          >
-            <div className="brutal-card p-8 h-full">
-              <h3 className="font-display text-2xl mb-8 tracking-tight">Contact Information</h3>
-
-              <div className="space-y-5">
-                <div className="flex items-center group">
-                  <div className="w-10 h-10 border-2 border-ink flex items-center justify-center text-ink group-hover:bg-lime transition-colors mr-4 shrink-0">
-                    <Mail size={16} />
-                  </div>
-                  <a href="mailto:mdashsharma95@gmail.com" className="text-ink/80 hover:text-ink transition-colors font-medium break-all">
-                    mdashsharma95@gmail.com
-                  </a>
-                </div>
-
-                <div className="flex items-center group">
-                  <div className="w-10 h-10 border-2 border-ink flex items-center justify-center text-ink group-hover:bg-lime transition-colors mr-4 shrink-0">
-                    <Github size={16} />
-                  </div>
-                  <a
-                    href="https://github.com/manishdashsharma"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-ink/80 hover:text-ink transition-colors font-medium"
-                  >
-                    manishdashsharma
-                  </a>
-                </div>
-
-                <div className="flex items-center group">
-                  <div className="w-10 h-10 border-2 border-ink flex items-center justify-center text-ink group-hover:bg-lime transition-colors mr-4 shrink-0">
-                    <Linkedin size={16} />
-                  </div>
-                  <a
-                    href="https://www.linkedin.com/in/manish-dash-sharma-0082b8185/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-ink/80 hover:text-ink transition-colors font-medium"
-                  >
-                    Manish Dash Sharma
-                  </a>
-                </div>
-
-                <div className="flex items-center group">
-                  <div className="w-10 h-10 border-2 border-ink flex items-center justify-center text-ink group-hover:bg-lime transition-colors mr-4 shrink-0">
-                    <Twitter size={16} />
-                  </div>
-                  <a
-                    href="https://x.com/manishdsharma08"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-ink/80 hover:text-ink transition-colors font-medium"
-                  >
-                    @manishdsharma08
-                  </a>
-                </div>
-              </div>
-
-              <div className="mt-12 p-6 border-2 border-ink bg-lime/30">
-                <h4 className="font-display text-lg mb-3 tracking-tight">Let's build something amazing</h4>
-                <p className="text-ink/80 leading-relaxed text-sm">
-                  Always open to discussing new projects, innovative ideas,
-                  and opportunities to create impactful solutions together with{" "}
-                  <a
-                    href="https://easytechinnovate.site/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-ink underline decoration-2 decoration-coral underline-offset-2 font-bold"
-                  >
-                    EasyTechInnovate
-                  </a>
-                  .
-                </p>
-              </div>
+        <form
+          onSubmit={handleSubmit}
+          onFocus={() => setIsAwake(true)}
+          noValidate
+          className="clay-form"
+        >
+          <img
+            src="/island/letterbox.webp"
+            alt=""
+            width="320"
+            height="320"
+            loading="lazy"
+            className="clay-letterbox"
+          />
+          <h3 className="sm:col-span-2 pr-28 sm:pr-36 text-[28px] !leading-[1.05]">Drop me a letter</h3>
+          {fields.map(({ id, label, type, autoComplete, width }) => (
+            <div key={id} className={`flex flex-col gap-1 ${width}`}>
+              <label htmlFor={id} className="text-[15px] font-bold">
+                {label}
+              </label>
+              <input
+                id={id}
+                name={id}
+                type={type}
+                autoComplete={autoComplete}
+                value={form[id]}
+                onChange={handleChange}
+                aria-describedby="contact-note"
+                className="clay-field"
+              />
             </div>
+          ))}
+          <div className="sm:col-span-2 flex flex-col gap-1">
+            <label htmlFor="message" className="text-[15px] font-bold">
+              Message
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows={3}
+              value={form.message}
+              onChange={handleChange}
+              aria-describedby="contact-note"
+              className="clay-field resize-y"
+            />
           </div>
-
-          <div
-            className={cn(
-              "opacity-0 transform translate-x-10 transition-all duration-700",
-              inView && "opacity-100 translate-x-0"
-            )}
-            style={{ transitionDelay: "0.2s" }}
+          <p
+            id="contact-note"
+            role="status"
+            className={`sm:col-span-2 text-[15px] font-semibold ${note.isError ? 'text-[#8F1A14]' : ''}`}
           >
-            <form onSubmit={handleSubmit} className="brutal-card p-8">
-              <h3 className="font-display text-2xl mb-8 tracking-tight">Send a Message</h3>
-
-              <div className="space-y-5">
-                <div>
-                  <label htmlFor="name" className="block text-xs font-mono font-bold uppercase tracking-wide text-ink mb-2">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    className="brutal-input"
-                    placeholder="Your name"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="email" className="block text-xs font-mono font-bold uppercase tracking-wide text-ink mb-2">
-                    Email <span className="text-ink/50 text-[10px] font-normal normal-case ml-1">(Email or Phone required)</span>
-                  </label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="brutal-input"
-                    placeholder="your.email@example.com"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="phone" className="block text-xs font-mono font-bold uppercase tracking-wide text-ink mb-2">
-                    Phone <span className="text-ink/50 text-[10px] font-normal normal-case ml-1">(Email or Phone required)</span>
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className="brutal-input"
-                    placeholder="+1 (555) 123-4567"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="block text-xs font-mono font-bold uppercase tracking-wide text-ink mb-2">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    rows={5}
-                    className="brutal-input resize-none"
-                    placeholder="Your message"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="brutal-btn w-full justify-center py-3.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-brutal disabled:hover:bg-ink"
-                >
-                  {isSubmitting ? 'Sending...' : 'Send Message'}
-                  <Send size={16} />
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+            {note.text}
+          </p>
+          <button
+            type="submit"
+            disabled={isSending}
+            className="clay-button"
+          >
+            <img src="/island/plane.webp" alt="" width="320" height="320" />
+            {isSending ? 'Sending...' : 'Send message'}
+          </button>
+        </form>
       </div>
     </section>
   );

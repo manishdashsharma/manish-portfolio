@@ -1,42 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 45 38% 93%;
-    --foreground: 0 0% 5%;
-
+    --background: 0 0% 100%;
+    --foreground: 227 57% 18%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 5%;
-
+    --card-foreground: 227 57% 18%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 5%;
-
-    --primary: 0 0% 5%;
-    --primary-foreground: 45 38% 95%;
-
-    --secondary: 45 25% 88%;
-    --secondary-foreground: 0 0% 5%;
-
-    --muted: 45 20% 88%;
-    --muted-foreground: 0 0% 32%;
-
-    --accent: 74 100% 55%;
-    --accent-foreground: 0 0% 5%;
-
-    --destructive: 12 88% 58%;
-    --destructive-foreground: 45 38% 95%;
-
-    --border: 0 0% 5%;
-    --input: 0 0% 5%;
-    --ring: 74 100% 55%;
-
-    --radius: 0rem;
+    --popover-foreground: 227 57% 18%;
+    --primary: 224 79% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 211 100% 95%;
+    --secondary-foreground: 227 57% 18%;
+    --muted: 211 100% 95%;
+    --muted-foreground: 226 30% 32%;
+    --accent: 50 100% 68%;
+    --accent-foreground: 227 57% 18%;
+    --destructive: 4 72% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 50% 85%;
+    --input: 215 50% 85%;
+    --ring: 25 100% 55%;
+    --radius: 1.25rem;
+    --bounce: cubic-bezier(0.3, 1.8, 0.5, 1);
   }
-
 
   * {
     @apply border-border;
@@ -47,146 +36,354 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    line-height: 1.6;
+    @apply bg-background text-foreground font-sans antialiased text-base;
+    line-height: 1.5;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
-    line-height: 1;
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 4px solid #ff7a1a;
+    outline-offset: 3px;
   }
 
   ::selection {
-    @apply bg-lime text-ink;
+    @apply bg-butter text-ink;
   }
 }
 
 @layer components {
-
-  .link-underline {
-    position: relative;
-    display: inline-block;
+  .page-gutter {
+    padding-inline: clamp(20px, 3.4vw, 56px);
   }
 
-  .link-underline::after {
+  .section-gap {
+    padding-block: clamp(44px, 4.6vw, 72px);
+  }
+
+  .section-title {
+    font-size: clamp(34px, 3.9vw, 56px);
+  }
+
+  .panel {
+    border-radius: clamp(28px, 3.4vw, 48px);
+  }
+
+  .sky-fade {
+    position: relative;
+  }
+
+  .sky-fade::after {
     content: '';
     position: absolute;
+    inset: auto 0 0;
+    height: min(45%, 240px);
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0) 0%,
+      rgb(255 255 255 / 0.08) 20%,
+      rgb(255 255 255 / 0.3) 42%,
+      rgb(255 255 255 / 0.65) 65%,
+      rgb(255 255 255 / 0.92) 85%,
+      #fff 100%
+    );
+  }
+
+  .sky-fade > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .panel-top {
+    border-radius: clamp(28px, 3.4vw, 48px) clamp(28px, 3.4vw, 48px) 0 0;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center min-h-[44px] px-5 rounded-full text-[15px] font-bold;
+    transition: transform 0.18s var(--bounce);
+  }
+
+  .btn:hover {
+    transform: scale(1.06) rotate(-1.5deg);
+  }
+
+  .btn:active {
+    transform: scale(0.95);
+  }
+
+  .nav-link {
+    @apply inline-block py-2.5 underline-offset-[6px] decoration-[3px] hover:underline;
+  }
+
+  .field {
+    @apply w-full rounded-2xl bg-mist px-4 py-2.5 placeholder:text-ink/60;
+  }
+
+  .clay-form {
+    @apply relative grid sm:grid-cols-2 gap-x-4 gap-y-3 mt-10 mb-4 rounded-[36px] bg-sky p-5 sm:p-7 text-ink;
+    box-shadow:
+      inset 0 5px 0 rgb(255 255 255 / 0.55),
+      inset 0 -8px 16px rgb(20 80 190 / 0.22),
+      0 14px 0 #2f8fd6,
+      0 34px 44px rgb(6 12 60 / 0.45);
+  }
+
+  .clay-letterbox {
+    @apply absolute right-2 sm:right-5 -top-14 sm:-top-16 w-28 sm:w-36 h-auto pointer-events-none;
+    transform-origin: 50% 100%;
+    transition: transform 0.4s var(--bounce);
+  }
+
+  .clay-form:focus-within .clay-letterbox {
+    transform: rotate(7deg) scale(1.08);
+  }
+
+  .clay-field {
+    @apply w-full rounded-[18px] bg-white px-4 py-3;
+    box-shadow:
+      inset 0 5px 7px rgb(20 60 140 / 0.24),
+      0 2px 0 rgb(255 255 255 / 0.65);
+    transition: transform 0.25s var(--bounce), box-shadow 0.2s;
+  }
+
+  .clay-field:focus {
+    outline: 3px solid #2457e6;
+    outline-offset: 0;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 #2f8fd6;
+  }
+
+  .clay-button {
+    @apply justify-self-start inline-flex items-center gap-2 min-h-[54px] mb-2 pl-4 pr-6 rounded-full bg-tangerine text-base font-extrabold disabled:opacity-60;
+    box-shadow:
+      inset 0 4px 0 rgb(255 255 255 / 0.45),
+      0 8px 0 #c9620f,
+      0 14px 16px rgb(10 40 110 / 0.3);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+
+  .clay-button img {
+    @apply w-9 h-auto;
+    transition: transform 0.35s var(--bounce);
+  }
+
+  .clay-button:hover img {
+    transform: translate(5px, -6px) rotate(6deg) scale(1.15);
+  }
+
+  .clay-button:active {
+    transform: translateY(7px);
+    box-shadow:
+      inset 0 4px 0 rgb(255 255 255 / 0.3),
+      0 1px 0 #c9620f;
+  }
+
+  .hero-sky {
+    color: var(--sky-text, #14204a);
+    background: linear-gradient(180deg, var(--sky-top, #6fd6ff), var(--sky-bottom, #d4f7ff));
+  }
+
+  .hero-name {
+    font-size: clamp(54px, 6.7vw, 108px);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    min-height: 520px;
+  }
+
+  .hero-stage {
+    position: relative;
+    min-height: 570px;
+    margin: -56px calc(-1 * clamp(20px, 3.4vw, 56px)) 0 0;
+  }
+
+  .island-canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: 2px;
-    bottom: -2px;
-    left: 0;
-    background-color: currentColor;
-    transform: scaleX(0);
-    transform-origin: bottom right;
-    transition: transform 0.2s ease-out;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
   }
 
-  .link-underline:hover::after {
-    transform: scaleX(1);
-    transform-origin: bottom left;
+  .mixi-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
   }
 
-  .section-padding {
-    @apply py-20 md:py-32;
+  .play-button {
+    position: absolute;
+    right: clamp(20px, 3.4vw, 56px);
+    bottom: 8px;
+    transition: transform 0.18s var(--bounce);
   }
 
-  .container-padding {
-    @apply px-6 md:px-8 lg:px-12;
+  .play-button:hover {
+    transform: scale(1.12) rotate(-6deg);
   }
 
-  /* Modal animations */
-  .modal-overlay {
-    @apply fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4 opacity-0 transition-opacity duration-300;
+  .play-button:active {
+    transform: scale(0.9);
   }
 
-  .modal-overlay.active {
-    @apply opacity-100;
+  .hero-button {
+    @apply gap-1.5 sm:gap-2 min-h-[52px] pl-2 pr-3.5 sm:pl-3 sm:pr-5 sm:text-base;
   }
 
-  .modal-content {
-    @apply bg-card max-w-2xl w-full max-h-[90vh] overflow-y-auto transform scale-95 opacity-0 transition-all duration-300;
+  .hero-button img {
+    @apply w-9 sm:w-11 h-auto;
+    transition: transform 0.35s var(--bounce);
   }
 
-  .modal-content.active {
-    @apply scale-100 opacity-100;
+  .hero-button:hover img {
+    transform: translateY(-9px) rotate(-8deg) scale(1.18);
   }
 
-  /* Brutalist building blocks */
-  .brutal-border {
-    @apply border-2 border-ink;
+  .island-dock {
+    min-height: 98px;
+    margin-left: 41.6%;
   }
 
-  .brutal-card {
-    @apply bg-card border-2 border-ink shadow-brutal transition-all duration-200;
+  .island-card {
+    @apply relative flex items-center gap-4 rounded-[26px] py-3 pl-6 pr-3;
+    scroll-margin-block: 16px;
+    animation: pop-in 0.35s var(--bounce);
   }
 
-  .brutal-card:hover {
-    @apply -translate-x-1 -translate-y-1 shadow-brutal-lg;
+  .island-card-close {
+    @apply grid place-items-center shrink-0 w-11 h-11 rounded-full bg-white transition-transform hover:rotate-90;
   }
 
-  .brutal-btn {
-    @apply inline-flex items-center gap-2 border-2 border-ink bg-ink text-paper px-6 py-3 font-mono text-sm font-semibold uppercase tracking-wide shadow-brutal transition-all duration-200;
+  .project-row {
+    @apply flex items-start gap-4 rounded-[26px] p-3 transition-colors duration-200 hover:bg-mist;
   }
 
-  .brutal-btn:hover {
-    @apply -translate-x-1 -translate-y-1 shadow-brutal-lg bg-lime text-ink;
+  .project-toy {
+    @apply shrink-0 grid place-items-center w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-[20px] p-1.5;
   }
 
-  .brutal-btn:active {
-    @apply translate-x-0 translate-y-0 shadow-none;
+  .project-toy > * {
+    transition: transform 0.35s var(--bounce);
   }
 
-  .brutal-chip {
-    @apply border-2 border-ink bg-card px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-wide transition-all duration-200;
+  .project-row:hover .project-toy > * {
+    transform: scale(1.14) rotate(-5deg);
   }
 
-  .brutal-chip:hover {
-    @apply -translate-y-0.5 bg-lime shadow-brutal-sm;
+  .row-action {
+    @apply inline-flex items-center gap-1.5 min-h-[44px] underline-offset-[6px] decoration-[3px] hover:underline;
   }
 
-  .brutal-input {
-    @apply w-full border-2 border-ink bg-card px-4 py-3 font-medium outline-none transition-all duration-150 placeholder:text-muted-foreground;
+  .project-details summary {
+    cursor: pointer;
+    list-style: none;
   }
 
-  .brutal-input:focus {
-    @apply shadow-brutal-sm -translate-x-0.5 -translate-y-0.5;
+  .project-details summary::-webkit-details-marker {
+    display: none;
   }
 
-  .grain-overlay {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.05;
-    mix-blend-mode: multiply;
+  .project-details[open] summary svg {
+    transform: rotate(45deg);
   }
 
-  .grid-texture {
-    background-image:
-      linear-gradient(hsl(0 0% 5% / 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(0 0% 5% / 0.06) 1px, transparent 1px);
-    background-size: 44px 44px;
+  .skill-card {
+    @apply flex flex-col items-start gap-2 rounded-[28px] p-5 sm:p-6;
   }
 
-  .marquee-track {
-    @apply flex w-max animate-marquee;
+  .about-panel {
+    @apply grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-center gap-x-6 bg-butter px-6 md:px-0 mt-12;
+    border-radius: clamp(28px, 3.4vw, 48px);
+  }
+
+  .about-mixi {
+    @apply w-full h-[250px] md:h-[330px] -mt-14 md:self-end;
+  }
+
+  .tool-chip {
+    @apply rounded-full px-3.5 py-1.5 text-[15px] font-bold;
+    transition: transform 0.25s var(--bounce);
+  }
+
+  .tool-chip:hover {
+    transform: scale(1.12) rotate(-4deg);
+  }
+
+  .blog-card {
+    @apply flex flex-col gap-2 rounded-[26px] p-5;
+    transition: transform 0.25s var(--bounce);
+  }
+
+  .blog-card:hover {
+    transform: translateY(-6px) rotate(-0.6deg);
   }
 }
 
-@layer utilities {
-  .shadow-glass {
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-  }
-
-  .text-stroke-ink {
-    -webkit-text-stroke: 1.5px #0A0A0A;
-    color: transparent;
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
   }
 }
 
-@keyframes draw-line {
-  to {
-    stroke-dashoffset: 0;
+@media (max-width: 1000px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-stage {
+    min-height: 460px;
+    margin: 0 calc(-1 * clamp(20px, 3.4vw, 56px));
+  }
+
+  .island-dock {
+    min-height: 44px;
+    margin-left: 0;
   }
 }
 
-.animate-draw-line {
-  animation: draw-line 1.5s ease-in-out forwards;
+@media (max-width: 680px) {
+  .hero-stage {
+    min-height: 360px;
+  }
+
+  .island-card {
+    @apply flex-col items-start gap-3 p-5;
+  }
+
+  .island-card > div {
+    @apply pr-12;
+  }
+
+  .island-card-close {
+    @apply absolute right-3 top-3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

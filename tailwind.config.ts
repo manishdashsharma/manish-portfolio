@@ -1,6 +1,7 @@
 
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
+import typography from "@tailwindcss/typography";
 
 export default {
 	content: [
@@ -63,14 +64,18 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				ink: '#0A0A0A',
-				paper: '#F5F1E4',
-				lime: '#D7FF3F',
-				coral: '#FF5A36',
+				ink: '#14204A',
+				deep: '#1B2C8F',
+				cobalt: '#2457E6',
+				sky: '#6FD6FF',
+				leaf: '#7DEB9B',
+				butter: '#FFE45C',
+				tangerine: '#FF9A3D',
+				mist: '#E8F3FF',
 			},
 			fontFamily: {
-				sans: ['Archivo', 'system-ui', 'sans-serif'],
-				display: ['"Archivo Black"', 'Archivo', 'sans-serif'],
+				sans: ['Figtree', 'system-ui', 'sans-serif'],
+				display: ['"Bagel Fat One"', 'Figtree', 'sans-serif'],
 				mono: ['JetBrains Mono', 'monospace'],
 			},
 			borderRadius: {
@@ -87,60 +92,17 @@ export default {
 					from: { height: 'var(--radix-accordion-content-height)' },
 					to: { height: '0' }
 				},
-				'fade-in': {
-					'0%': { opacity: '0', transform: 'translateY(10px)' },
-					'100%': { opacity: '1', transform: 'translateY(0)' }
-				},
-				'fade-in-right': {
-					'0%': { opacity: '0', transform: 'translateX(20px)' },
-					'100%': { opacity: '1', transform: 'translateX(0)' }
-				},
-				'draw-line': {
-					'0%': { 'stroke-dashoffset': '100%' },
-					'100%': { 'stroke-dashoffset': '0' }
-				},
-				'float': {
-					'0%, 100%': { transform: 'translateY(0)' },
-					'50%': { transform: 'translateY(-10px)' }
-				},
-				'scale-up': {
-					'0%': { transform: 'scale(0.95)', opacity: '0' },
-					'100%': { transform: 'scale(1)', opacity: '1' }
-				},
-				'marquee': {
-					'0%': { transform: 'translateX(0)' },
-					'100%': { transform: 'translateX(-50%)' }
-				},
-				'blob-spin': {
-					'0%, 100%': { borderRadius: '42% 58% 65% 35% / 45% 45% 55% 55%', transform: 'rotate(0deg)' },
-					'50%': { borderRadius: '58% 42% 35% 65% / 55% 65% 35% 45%', transform: 'rotate(8deg)' }
+				'sail': {
+					'0%, 100%': { transform: 'translateY(0) rotate(-1deg)' },
+					'50%': { transform: 'translateY(-14px) rotate(1.5deg)' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
 				'accordion-up': 'accordion-up 0.2s ease-out',
-				'fade-in': 'fade-in 0.5s ease-out',
-				'fade-in-right': 'fade-in-right 0.5s ease-out',
-				'draw-line': 'draw-line 1.5s ease-out forwards',
-				'float': 'float 6s ease-in-out infinite',
-				'scale-up': 'scale-up 0.4s ease-out',
-				'marquee': 'marquee 22s linear infinite',
-				'marquee-fast': 'marquee 14s linear infinite',
-				'blob-spin': 'blob-spin 12s ease-in-out infinite'
-			},
-			backdropFilter: {
-				'none': 'none',
-				'blur': 'blur(20px)'
-			},
-			boxShadow: {
-				'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.05)',
-				'brutal-sm': '3px 3px 0 0 #0A0A0A',
-				'brutal': '6px 6px 0 0 #0A0A0A',
-				'brutal-lg': '10px 10px 0 0 #0A0A0A',
-				'brutal-lime': '6px 6px 0 0 #D7FF3F',
-				'brutal-coral': '6px 6px 0 0 #FF5A36'
+				'sail': 'sail 5s ease-in-out infinite'
 			}
 		}
 	},
-	plugins: [tailwindcssAnimate],
+	plugins: [tailwindcssAnimate, typography],
 } satisfies Config;

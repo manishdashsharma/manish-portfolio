@@ -1,28 +1,25 @@
-
-import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import MainLayout from '../layouts/MainLayout';
 import Hero from '../components/Hero';
-import FeaturedProduct from '../components/FeaturedProduct';
-import ClaudeSkills from '../components/ClaudeSkills';
 import Projects from '../components/Projects';
+import ClaudeSkills from '../components/ClaudeSkills';
 import About from '../components/About';
 import Contact from '../components/Contact';
+import Footer from '../components/Footer';
 
-const Index: React.FC = () => {
-  return (
-    <MainLayout>
-      <Helmet>
-        <title>Manish Dash Sharma - Senior Software Engineer | GenAI & Full-Stack Developer</title>
-      </Helmet>
+const Index = () => (
+  <div className="overflow-x-clip">
+    <Helmet>
+      <title>Manish Dash Sharma - Senior Software Engineer | GenAI & Full-Stack Developer</title>
+    </Helmet>
+    <main>
       <Hero />
-      <FeaturedProduct />
-      <ClaudeSkills />
       <Projects />
+      <ClaudeSkills />
       <About />
       <Contact />
-    </MainLayout>
-  );
-};
+    </main>
+    <Footer isAttached />
+  </div>
+);
 
 export default Index;

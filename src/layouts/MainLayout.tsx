@@ -1,21 +1,28 @@
-
-import React from 'react';
+import { ReactNode } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
 interface MainLayoutProps {
-  children: React.ReactNode;
+  title: string;
+  intro?: ReactNode;
+  isArticle?: boolean;
+  children: ReactNode;
 }
 
-const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
-  return (
-    <div className="relative min-h-screen bg-paper flex flex-col overflow-x-hidden">
-      <div className="pointer-events-none fixed inset-0 z-[1] grain-overlay" aria-hidden="true" />
+const MainLayout = ({ title, intro, isArticle = false, children }: MainLayoutProps) => (
+  <div className="min-h-screen flex flex-col overflow-x-clip">
+    <div className="bg-gradient-to-b from-sky to-[#D4F7FF] sky-fade page-gutter">
       <Navbar />
-      <main className="flex-grow relative z-[2]">{children}</main>
-      <Footer />
+      <div className={isArticle ? 'max-w-4xl mx-auto pt-6 pb-10' : 'pt-6 pb-10 md:pt-8 md:pb-12'}>
+        <h1 className={isArticle ? 'text-3xl md:text-[42px] !leading-[1.08]' : 'text-4xl md:text-[56px]'}>
+          {title}
+        </h1>
+        {intro}
+      </div>
     </div>
-  );
-};
+    <main className="flex-grow">{children}</main>
+    <Footer />
+  </div>
+);
 
 export default MainLayout;

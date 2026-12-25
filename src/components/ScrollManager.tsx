@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 const ScrollManager = () => {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const navigationType = useNavigationType();
 
   useEffect(() => {
@@ -14,7 +14,7 @@ const ScrollManager = () => {
     if (navigationType !== 'POP') {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [pathname, hash, navigationType]);
+  }, [pathname, hash, key, navigationType]);
 
   return null;
 };

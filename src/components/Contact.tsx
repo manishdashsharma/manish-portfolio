@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { ChangeEvent, FocusEvent, FormEvent, useState } from 'react';
 import { email as contactEmail, socialLinks } from '../data/social';
 import MixiStage from './MixiStage';
 
@@ -40,6 +40,10 @@ const Contact = () => {
     const { name, value } = event.target;
     setIsAwake(true);
     setForm((previous) => ({ ...previous, [name]: value }));
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLFormElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setIsAwake(false);
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -101,6 +105,8 @@ const Contact = () => {
         <form
           onSubmit={handleSubmit}
           onFocus={() => setIsAwake(true)}
+          onBlur={handleBlur}
+          tabIndex={-1}
           noValidate
           className="clay-form"
         >

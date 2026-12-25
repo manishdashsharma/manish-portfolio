@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
-import { ArrowRight, ExternalLink, X, Star } from 'lucide-react';
+import { ArrowRight, ExternalLink, X } from 'lucide-react';
 
 interface ProjectCardProps {
   title: string;
@@ -11,7 +11,6 @@ interface ProjectCardProps {
   liveLink?: string;
   clientMessage?: string;
   longDescription?: string;
-  rating?: number;
 }
 
 const ProjectCard: React.FC<ProjectCardProps> = ({
@@ -21,8 +20,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   index,
   liveLink,
   clientMessage,
-  longDescription,
-  rating = 0
+  longDescription
 }) => {
   const [showModal, setShowModal] = useState(false);
   const [modalActive, setModalActive] = useState(false);
@@ -111,27 +109,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
 
           <div className="p-6 space-y-8">
-            {rating > 0 && (
-              <div>
-                <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-ink/50 mb-3">Project Rating</h3>
-                <div className="flex items-center gap-2">
-                  <div className="flex">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      size={18}
-                      className={cn(
-                        "mr-0.5",
-                        i < rating ? "fill-coral text-ink" : "fill-transparent text-ink/20"
-                      )}
-                    />
-                  ))}
-                  </div>
-                  <span className="text-sm font-mono font-bold text-ink">{rating}.0</span>
-                </div>
-              </div>
-            )}
-
             <div>
               <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-ink/50 mb-3">About</h3>
               <p className="text-ink/90 leading-relaxed text-base">{longDescription || description}</p>
@@ -205,7 +182,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           )}
         </div>
 
-        <p className="text-ink/70 text-sm mb-6 leading-relaxed line-clamp-3 flex-grow">
+        <p className="text-ink/70 text-sm mb-6 leading-relaxed line-clamp-3">
           {description}
         </p>
 

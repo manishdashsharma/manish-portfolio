@@ -1,7 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
+import { Link } from "react-router-dom";
 import { useInView } from "react-intersection-observer";
 import ProjectCard from "./ProjectCard";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ProjectData {
@@ -11,14 +12,16 @@ interface ProjectData {
   liveLink?: string;
   clientMessage?: string;
   longDescription?: string;
-  rating?: number;
 }
 
-const Projects: React.FC = () => {
-  const [visibleProjects, setVisibleProjects] = useState(6);
+interface ProjectsProps {
+  showAll?: boolean;
+}
+
+const Projects: React.FC<ProjectsProps> = ({ showAll = false }) => {
   const { ref, inView } = useInView({
     triggerOnce: true,
-    threshold: 0.1,
+    threshold: 0,
   });
 
   const projectsData: ProjectData[] = [
@@ -40,7 +43,33 @@ const Projects: React.FC = () => {
       liveLink: "https://github.com/manishdashsharma/ErrorLens",
       longDescription:
         "ErrorLens is a self-hosted, AI-native error tracking platform built as an open-source alternative to Sentry and GlitchTip. It captures errors, stack traces, and surrounding source code from Node.js and Express applications, groups repeated errors automatically, and correlates new errors with recent Git commits to identify likely causes. An LLM then explains the root cause in plain English and suggests a fix. ErrorLens can deliver alerts through Slack, Microsoft Teams, Discord, or custom webhooks, while keeping error data entirely on your own infrastructure.",
-      rating: 5,
+    },
+    {
+      title: "Tradescribe.in",
+      description:
+        "A trading journal for Indian markets. Log trades, see where your P&L really comes from, and get AI insights on the habits that cost you money.",
+      techStack: [
+        "Node.js",
+        "React",
+        "MongoDB",
+        "TypeScript",
+        "Docker",
+        "WebSockets",
+      ],
+      liveLink: "https://tradescribe.in",
+      clientMessage:
+        "The platform has significantly improved our data analysis process, saving us hours of manual work each week.",
+      longDescription:
+        "Tradescribe is a trade analytics and journaling platform. Traders sync trades from Indian brokers such as Zerodha, Upstox and Angel One, tag them with notes and emotions, and review equity curves, drawdowns and setup-level performance. AI insights point out losing patterns, and a risk tracker keeps position size and daily loss limits in check.",
+    },
+    {
+      title: "Imgo",
+      description:
+        "An open-source alternative to ImageKit and Cloudinary. Self-host once, own forever — upload images, serve on-the-fly URL transformations, protect with API keys and signed URLs. $0/month.",
+      techStack: ["Node.js", "Express", "Sharp", "Docker", "MinIO", "Redis"],
+      liveLink: "https://github.com/manishdashsharma/Imgo",
+      longDescription:
+        "Imgo is an open-source alternative to ImageKit and Cloudinary — a self-hosted image processing service you deploy once and own forever. Upload images, serve them with on-the-fly URL transformations, protect them with API keys and signed URLs, and pay $0 per month. No vendor lock-in, no usage limits, no surprise bills. Full control over your image infrastructure.",
     },
     {
       title: "Zeocloud",
@@ -58,30 +87,54 @@ const Projects: React.FC = () => {
       liveLink: "https://github.com/manishdashsharma/Zeocloud",
       longDescription:
         "Zeocloud indexes your entire codebase locally, stores vectors in a self-hosted Qdrant instance, and runs language models on your own hardware via Ollama — no API keys, no subscriptions, no cloud calls. It detects your hardware (RAM, GPU, Apple Silicon) and recommends the right model for your machine, remembers conversation context for follow-up questions, understands 40+ languages, respects .gitignore, and blocks indexing of sensitive directories. Ask in English or Hindi and get answers in the same language. Published on PyPI as `zeocloud`, installable via pipx, pip, or uv.",
-      rating: 5,
     },
     {
-      title: "Imgo",
+      title: "Rabt-Naturals",
       description:
-        "An open-source alternative to ImageKit and Cloudinary. Self-host once, own forever — upload images, serve on-the-fly URL transformations, protect with API keys and signed URLs. $0/month.",
-      techStack: ["Node.js", "Express", "Sharp", "Docker", "MinIO", "Redis"],
-      liveLink: "https://github.com/manishdashsharma/Imgo.git",
+        "A skincare store built around traditional Indian grains, with online shopping and a free AI skin analysis that recommends the right products.",
+      techStack: ["Node.js", "Next.js", "Docker", "MongoDB"],
+      liveLink: "https://rabtnaturals.com/",
       longDescription:
-        "Imgo is an open-source alternative to ImageKit and Cloudinary — a self-hosted image processing service you deploy once and own forever. Upload images, serve them with on-the-fly URL transformations, protect them with API keys and signed URLs, and pay $0 per month. No vendor lock-in, no usage limits, no surprise bills. Full control over your image infrastructure.",
-      rating: 5,
+        "Rabt Naturals is a direct-to-consumer skincare brand using ingredients like masoor dal, moong dal, chana and oats. The store covers the product catalogue, search, offers and checkout, plus an AI skin analysis that looks at skin type and concerns and suggests a matching routine.",
+    },
+    {
+      title: "Brixwall",
+      description:
+        "Your running containers, built into a living pixel-art brick wall. Crates parachute in when a container starts, and bricks turn red when one is struggling.",
+      techStack: ["React", "Express", "Docker", "Tailwind CSS", "Zustand"],
+      liveLink: "https://github.com/manishdashsharma/brixwall",
+      longDescription:
+        "Brixwall turns the containers on your machine into a live, side-scrolling game world. Each container is a brick that shows its health, updates as it starts, stops or recovers, and opens to show details and recent logs. It runs only on your own computer, sends nothing anywhere, and never changes your containers.",
+    },
+    {
+      title: "Nessa",
+      description:
+        "The web platform for an Indian lighting manufacturer, covering solar, AC, hybrid and smart LED lighting used in 20+ countries.",
+      techStack: ["Node.js", "React", "MongoDB", "Docker"],
+      liveLink: "https://www.nessa.in/",
+      longDescription:
+        "Nessa designs and manufactures solar, AC, hybrid and smart lighting for roads, industry and public spaces. The platform presents the full product range by category and by industry, with product search and enquiries for made-to-order lighting.",
+    },
+    {
+      title: "FLUX.2 klein on CPU",
+      description:
+        "Run a 4B image generation model on an ordinary laptop. Quantized to about 5 GB, with no dedicated GPU needed and one command to start.",
+      techStack: ["Python", "GGUF", "Hugging Face", "Kaggle", "Shell"],
+      liveLink: "https://github.com/manishdashsharma/flux2-klein-cpu",
+      longDescription:
+        "The FLUX.2 klein 4B model, quantized to GGUF in a Kaggle notebook and published on Hugging Face so anyone can run it locally. A single script downloads the model, verifies every file and generates the image. On a 16 GB Apple Silicon Mac using Metal, a 512x512 image takes about 61 seconds at 5 GB of peak memory. CPU-only machines are slower.",
     },
     {
       title: "Sahara",
       description:
         "A safety-first, open-source AI framework for mental health support. Every response passes through crisis detection, medical claim stripping, tone enforcement, and structured output validation — enforced in code, not prompts.",
       techStack: ["Python", "FastAPI", "GenAI", "uv"],
-      liveLink: "https://github.com/manishdashsharma/Sahara.git",
+      liveLink: "https://github.com/manishdashsharma/Sahara",
       longDescription:
         "Sahara is not just another AI chatbot. It's a harness-engineered system where every AI response passes through a rigorous safety layer before reaching the user — crisis detection, medical claim stripping, tone enforcement, and structured output validation — all enforced in code, not in prompts. Built for developers, researchers, and organizations who want to deploy AI in sensitive mental health contexts responsibly.",
-      rating: 5,
     },
     {
-      title: "Arxio.in",
+      title: "Arxio",
       description:
         "Your personal AI research brain. Upload a PDF or type a topic and get presentations, documents, Q&A prep, and cheat sheets — in minutes.",
       techStack: [
@@ -93,44 +146,27 @@ const Projects: React.FC = () => {
         "PDF Processing",
         "Web Search",
       ],
-      liveLink: "https://www.arxio.in/",
+      liveLink: "https://github.com/manishdashsharma/Arxio.in",
       longDescription:
         "Upload any PDF and Arxio builds a complete workspace — paper overview, concept explainer, methodology breakdown, results analysis, critical analysis, 15-slide presentation, presentation script, Q&A preparation, and a one-page cheat sheet. You should never need to open the original paper again. Research any topic by typing it — Arxio searches the web and academic databases, reads everything it finds, and generates professional documents with real citations in any format: PowerPoint, Word, PDF, Excel, or academic research report.",
-      rating: 5,
     },
     {
       title: "Vivaran",
       description:
         "Upload any lab report and 6 AI specialists each analyze a different dimension of your health. In 60 seconds, get a clear plain-language explanation — no doctor's degree required.",
-      techStack: [
-        "Next.js",
-        "React",
-        "Python",
-        "FastAPI",
-        "GenAI",
-        "Multi-Agent",
-      ],
-      liveLink: "https://github.com/manishdashsharma/Vivaran.git",
+      techStack: ["React", "Python", "FastAPI", "GenAI", "Multi-Agent"],
+      liveLink: "https://github.com/manishdashsharma/Vivaran",
       longDescription:
         "Upload any lab report — blood test, thyroid, kidney, liver, lipid panel, urine, or more. Vivaran sends it to 6 AI specialists who each analyze a different dimension of your health. In 60 seconds, you get a clear, plain-language explanation with no medical jargon. No login. No subscription. One-time payment per report. Your medical report, finally explained.",
-      rating: 5,
     },
     {
-      title: "CurioBot",
+      title: "SehatSaathi",
       description:
-        "A friendly AI learning companion for curious kids. Ask anything about space, dinosaurs, science, or the world — and get answers that actually make sense to an 11-year-old.",
-      techStack: [
-        "FastAPI",
-        "React",
-        "PostgreSQL",
-        "OpenAI",
-        "Google Gemini",
-        "Tailwind CSS",
-      ],
-      liveLink: "https://github.com/manishdashsharma/CurioBot.git",
+        "A health companion for rural India. Take a photo of a medical report and a voice agent explains it in simple words, in five languages.",
+      techStack: ["Python", "FastAPI", "LiveKit", "GenAI", "MongoDB"],
+      liveLink: "https://github.com/manishdashsharma/SehatSaathi",
       longDescription:
-        "The internet wasn't built to answer a kid's questions. CurioBot fixes that. Kids aged 8-14 can chat with an AI that talks like a friendly older friend — using stories, analogies, and fun facts instead of jargon. Powered by GPT-4o Mini and Gemini 2.5 Flash with a factory pattern for easy provider swapping, built-in session limits to keep conversations intentional, and a playful React frontend with Framer Motion animations.",
-      rating: 5,
+        "Many people leave a hospital with a report they cannot read. SehatSaathi reads a photo of the report, explains it in Hindi, Marathi, Bengali, Tamil or English, and answers questions through a voice agent. It never names a medicine or confirms a diagnosis, and it alerts a doctor or emergency contact if the conversation suggests danger.",
     },
     {
       title: "ConsensusAI",
@@ -145,263 +181,85 @@ const Projects: React.FC = () => {
         "Gemini",
         "Grok",
       ],
-      liveLink: "https://github.com/manishdashsharma/ConsensusAI.git",
+      liveLink: "https://github.com/manishdashsharma/ConsensusAI",
       longDescription:
         "What happens when the world's most powerful AI models work together instead of competing? ConsensusAI orchestrates a three-stage collaborative process: multiple leading LLMs (GPT-4, Claude, Gemini, Grok) independently respond to your query, then anonymously peer-review each other's answers, and finally synthesize a unified consensus response. The result? Answers that are more nuanced, well-reasoned, and reliable than any single model could provide. Full transparency lets you see how each model contributed to the final answer.",
-      rating: 5,
     },
     {
-      title: "MediBot",
+      title: "CurioBot",
       description:
-        "Your AI health companion that understands symptoms, explains medications, and provides wellness guidance—powered by OpenAI and Gemini.",
-      techStack: ["JavaScript", "Python", "OpenAI", "Google Gemini", "CSS"],
-      liveLink: "https://github.com/manishdashsharma/Medibot.git",
-      longDescription:
-        "Healthcare information should be accessible to everyone. MediBot is an intelligent health assistant that helps you understand symptoms, learn about medications, get wellness tips, and access general health information through natural conversation. Powered by advanced AI models from OpenAI and Google Gemini, it provides thoughtful, well-researched responses while always recommending professional medical consultation for serious concerns. Multi-provider AI integration ensures reliable and comprehensive health guidance.",
-      rating: 4,
-    },
-    {
-      title: "TalkDoc",
-      description:
-        "Turn boring documentation into engaging audio explanations. AI-powered voice synthesis that makes your markdown sound human.",
-      techStack: ["Python", "OpenAI TTS", "Docker", "FFmpeg", "Shell"],
-      liveLink: "https://github.com/manishdashsharma/TalkDoc.git",
-      longDescription:
-        "Documentation doesn't have to be a chore. TalkDoc transforms your markdown files into professional audio explanations that sound like a knowledgeable colleague walking you through concepts—not a robot reading text. With 6 different AI voices, intelligent markdown parsing that handles code blocks and tables gracefully, and Docker-powered audio processing, TalkDoc makes technical documentation accessible for commutes, workouts, or anyone who learns better by listening.",
-      rating: 4,
-    },
-    {
-      title: "Deployment Handbook",
-      description:
-        "The ultimate guide to shipping code to production. From zero to deployed on Ubuntu VPS with Nginx, Docker, SSL, and CI/CD.",
+        "A friendly AI learning companion for curious kids. Ask anything about space, dinosaurs, science, or the world — and get answers that actually make sense to an 11-year-old.",
       techStack: [
-        "Nginx",
-        "Docker",
-        "Let's Encrypt",
-        "GitHub Actions",
-        "Ubuntu",
-      ],
-      liveLink: "https://github.com/manishdashsharma/deployment-handbook.git",
-      longDescription:
-        "Stop Googling 'how to deploy Node.js to VPS' every time. The Deployment Handbook is a comprehensive, battle-tested guide covering everything from initial server setup to production-grade deployments. Learn Nginx configuration, SSL certificates with Let's Encrypt, Docker containerization, multi-environment setups, GitHub Actions CI/CD, webhook automation, and operational monitoring. Whether you're deploying Node.js, Python, or Go applications, this handbook has you covered.",
-      rating: 4,
-    },
-    {
-      title: "Tradescribe.in",
-      description:
-        "A stock data management and analysis platform designed to help users track, manage, and analyze market data efficiently.",
-      techStack: [
-        "Node.js",
+        "FastAPI",
         "React",
-        "MongoDB",
-        "TypeScript",
-        "Docker",
-        "WebSockets",
+        "PostgreSQL",
+        "OpenAI",
+        "Google Gemini",
+        "Tailwind CSS",
       ],
-      liveLink: "https://tradescribe.in",
-      clientMessage:
-        "The platform has significantly improved our data analysis process, saving us hours of manual work each week.",
+      liveLink: "https://github.com/manishdashsharma/CurioBot",
       longDescription:
-        "Tradescribe.in is a comprehensive stock data management and analysis platform that helps financial analysts and traders track market trends, manage portfolios, and make data-driven decisions. The platform features real-time data visualization, custom alerts, and automated reporting to streamline the investment process.",
-      rating: 4,
+        "The internet wasn't built to answer a kid's questions. CurioBot fixes that. Kids aged 8-14 can chat with an AI that talks like a friendly older friend — using stories, analogies, and fun facts instead of jargon. Powered by GPT-4o Mini and Gemini 2.5 Flash with a factory pattern for easy provider swapping, built-in session limits to keep conversations intentional, and a playful React frontend with Framer Motion animations.",
     },
     {
-      title: "Spyke-AI",
+      title: "Chhutti",
       description:
-        "The platform features a complete ecosystem where sellers upload premium prompts and automation tools, users discover and purchase digital solutions, and admins manage the thriving marketplace — all powered by cutting-edge technology for seamless transactions and instant downloads",
-      techStack: [
-        "Node.js",
-        "Next.js",
-        "Docker",
-        "MongoDB",
-        "Twilio",
-        "Firebase",
-      ],
-      liveLink: "http://spykeai.com/",
+        "A cute office-hours timer for Chrome. Start it when you reach office, and Onee tells you when it's time to go home.",
+      techStack: ["JavaScript", "Chrome Extension"],
+      liveLink: "https://github.com/manishdashsharma/chhutti",
       longDescription:
-        "Spyke-AI is a comprehensive marketplace platform that enables sellers to upload and monetize premium prompts and automation tools. Users can discover and purchase digital solutions while admins oversee the marketplace operations. The platform features seamless transactions, instant downloads, and a robust ecosystem powered by cutting-edge technology to facilitate the exchange of AI-driven digital products.",
-      rating: 5,
-    },
-    {
-      title: "Petsu",
-      description: "Caring Vets, Healthy Pets - Trust Us",
-      techStack: ["Node.js", "Next.js", "Docker", "MongoDB"],
-      liveLink: "https://petsu.in/",
-      longDescription:
-        "Petsu is a comprehensive veterinary platform that connects pet owners with qualified veterinarians. The platform facilitates appointment scheduling, health record management, and provides trusted veterinary care services to ensure the health and wellbeing of pets.",
-      rating: 5,
-    },
-    {
-      title: "Whisper AI",
-      description:
-        "Enterprise-grade speech-to-text that runs on your infrastructure. Zero cloud dependencies, infinite scalability, maximum privacy.",
-      techStack: ["Python", "Flask", "Docker", "OpenAI Whisper"],
-      liveLink: "https://github.com/manishdashsharma/whisper-open-ai.git",
-      longDescription:
-        "Stop paying per minute for transcriptions. Whisper AI is a production-ready, self-hosted API that turns audio into text with jaw-dropping accuracy across 99+ languages. Built with OpenAI's state-of-the-art Whisper model, containerized for instant deployment, and designed to handle everything from podcast episodes to customer calls. Your data stays yours, your costs stay predictable, and your transcriptions stay flawless.",
-      rating: 5,
+        "Pick your shift, hit start, and Chhutti counts down in the toolbar. Onee's mood changes through the day, and a chime, a notification and a small celebration tell you when you're done. There is no tracking and there are no network calls, so everything stays in your browser.",
     },
     {
       title: "VerbIQ",
       description:
         "Never take meeting notes again. AI extracts decisions, action items, and insights from your calls—automatically.",
       techStack: ["Next.js", "OpenAI GPT-4", "Whisper AI"],
-      liveLink: "https://github.com/manishdashsharma/verbiq.git",
+      liveLink: "https://github.com/manishdashsharma/verbiq",
       longDescription:
         "What if every meeting came with a personal assistant who captured every decision, tracked every commitment, and summarized the key insights? VerbIQ does exactly that. Upload your recording, and GPT-4 instantly extracts action items, sentiment, key decisions, and next steps. No more scrambling through hour-long transcripts or forgetting who committed to what. Just crystal-clear meeting intelligence that turns talk into action.",
-      rating: 4,
     },
     {
-      title: "ChangelogCraft",
+      title: "NexaPay",
       description:
-        "Ship updates that users actually read. Beautiful, animated changelogs that turn release notes into marketing moments.",
-      techStack: ["Next.js", "Markdown", "Tailwind CSS", "Framer Motion"],
-      liveLink: "https://github.com/manishdashsharma/AI-Code-Reviewer.git",
+        "A banking dashboard that links multiple bank accounts, shows balances and transactions in one place, and transfers money between users.",
+      techStack: ["Next.js", "TypeScript", "Plaid", "Dwolla", "Appwrite", "Tailwind CSS"],
+      liveLink: "https://github.com/manishdashsharma/nexa-pay",
       longDescription:
-        "Release notes don't have to be boring. ChangelogCraft transforms your updates into stunning, animated experiences that users love to read. Write in simple Markdown, get a gorgeous changelog with smooth Framer Motion animations, responsive design, and professional polish. Perfect for SaaS products, developer tools, and anyone who ships features worth celebrating. Make every release feel like a product launch.",
-      rating: 4,
-    },
-    {
-      title: "EasyMeet",
-      description:
-        "Video calls without the friction. Crystal-clear HD, instant screen sharing, and zero downloads—just click and connect.",
-      techStack: ["Next.js", "Stream.io SDK"],
-      liveLink: "https://github.com/manishdashsharma/EasyMeet.git",
-      longDescription:
-        "Tired of clunky video conferencing tools? EasyMeet strips away the complexity and delivers what you actually need: HD video, crisp audio, instant screen sharing, and real-time chat—all in your browser. No downloads, no account required for guests, no 40-minute limits. Built with Stream.io's enterprise-grade infrastructure and Next.js for lightning-fast performance. Perfect for quick team syncs, client calls, or remote presentations.",
-      rating: 4,
-    },
-    {
-      title: "Queryly (Building...)",
-      description:
-        "Upload your notes, get instant quizzes. AI that turns any PDF, lecture, or textbook into personalized practice tests.",
-      techStack: ["Node.js", "OpenAI GPT-4", "React Native"],
-      liveLink: "https://github.com/manishdashsharma/Queryly.git",
-      longDescription:
-        "Study smarter, not harder. Queryly uses a multi-agent AI system to digest your PDFs, lecture notes, and study materials, then generates intelligent quizzes tailored to your learning style. Whether you're prepping for exams, teaching a class, or mastering a new skill, Queryly creates practice questions that actually test understanding—not just memorization. Available on mobile so you can learn anywhere, anytime.",
-      rating: 0,
-    },
-    {
-      title: "Nessa",
-      description:
-        "A platform delivering sustainable and high-performance lighting solutions across 20+ countries.",
-      techStack: ["Node.js", "React", "MongoDB", "Docker"],
-      longDescription:
-        "Nessa is an e-commerce platform specializing in sustainable lighting solutions. The platform includes product customization tools, energy savings calculators, and international shipping logistics to serve customers across more than 20 countries.",
-      rating: 4,
-    },
-    {
-      title: "Rabt-Naturals",
-      description:
-        "Rabt | Natural making sure your skin gets Good Better and Best",
-      techStack: ["Node.js", "Next.js", "Docker", "MongoDB"],
-      liveLink: "https://rabtnaturals.com/",
-      longDescription:
-        "Rabt-Naturals is a premium skincare e-commerce platform dedicated to providing natural and organic skincare products. The platform ensures customers receive the highest quality natural products with a focus on skin health and wellness. Features include product catalogs, customer reviews, secure payment processing, and personalized skincare recommendations.",
-      rating: 4,
-    },
-    {
-      title: "Promptly",
-      description:
-        "A versatile Discord bot for automating event reminders and announcements.",
-      techStack: ["Node.js", "Docker", "Discord API"],
-      liveLink: "https://github.com/manishdashsharma/Promptly",
-      longDescription:
-        "Promptly is a Discord bot that helps server administrators automate reminders and announcements. It features customizable scheduling, role-based notifications, and integration with external calendars.",
-      rating: 4,
+        "NexaPay connects bank accounts through Plaid and brings them into a single view, with total balance, spending by category and a filterable transaction history. Transfers between users go through Dwolla. Sign-in is handled on the server with Appwrite, and errors are tracked with Sentry.",
     },
     {
       title: "WoodLog",
       description:
-        "An image-processing solution designed to assist post officers in efficiently counting logs.",
-      techStack: ["Python", "Pandas", "YOLO", "Docker"],
+        "Counts wood logs from a photo using a custom-trained YOLOv8 model, so officers don't have to count them by hand.",
+      techStack: ["Python", "Django", "YOLOv8", "OpenCV", "Firebase", "Docker"],
       liveLink: "https://github.com/manishdashsharma/woodlog",
       longDescription:
-        "WoodLog uses computer vision technology to automatically count and measure logs from images, saving postal officers significant time in inventory management. The solution processes images in real-time and generates detailed reports.",
-      rating: 4,
+        "WoodLog is the backend for a log-counting tool made for post officers. It runs a custom-trained YOLOv8 model on uploaded images and exposes the counts through a Django REST API, with user accounts, token-based login and Firebase for storage. It ships with Docker and Nginx.",
     },
     {
-      title: "EasyTechDBManager",
+      title: "Whisper AI",
       description:
-        "A comprehensive service to streamline MongoDB database and collection operations.",
-      techStack: ["Node.js", "MongoDB"],
-      liveLink: "https://github.com/manishdashsharma/EasyTechDBManager",
+        "A self-hosted speech-to-text API. Send an audio file and get the transcript back, with timestamps, on your own server.",
+      techStack: ["Python", "Flask", "Docker", "OpenAI Whisper"],
+      liveLink: "https://github.com/manishdashsharma/whisper-open-ai",
       longDescription:
-        "EasyTechDBManager is a robust database management service tailored to simplify MongoDB database and collection operations. Designed for both small-scale projects and large-scale applications, it enables users to effortlessly create, manage, and maintain databases and collections. The platform provides an intuitive interface for CRUD operations, performance monitoring, backup management, and access control, making database administration more accessible and efficient.",
-      rating: 4,
+        "A small REST API around OpenAI's open-source Whisper model, packaged with Docker. It accepts common audio formats, detects the language automatically, and returns segments, timestamps and confidence scores. Audio stays on your infrastructure and there is no per-minute bill.",
     },
     {
-      title: "QuickPoll Public",
-      description: "Create polls in 30 seconds, get results in real-time.",
-      techStack: ["Node.js", "Next.js", "Docker", "MongoDB", "NextAuth"],
-      liveLink: "https://github.com/manishdashsharma/QuickPoll.git",
-      longDescription:
-        "QuickPoll Public is a fast and efficient polling platform that enables users to create comprehensive polls in just 30 seconds and receive real-time results. The platform features user authentication, instant poll creation, real-time data visualization, and seamless sharing capabilities, making it perfect for quick decision-making, surveys, and gathering public opinion.",
-      rating: 4,
-    },
-    {
-      title: "dev-stack-factory",
+      title: "TalkDoc",
       description:
-        "Welcome to the Dev Stack Factory— where we manufacture battle-tested, production-ready full-stack templates! Skip the tedious setup and start building your next big idea with enterprise-grade architecture, modern tooling, and best practices baked right in.",
-      techStack: [
-        "Node.js",
-        "React",
-        "Docker",
-        "Next.js",
-        "Prisma",
-        "MongoDB",
-        "PostgreSQL",
-      ],
-      liveLink: "https://github.com/manishdashsharma/dev-stack-factory.git",
+        "Turn boring documentation into engaging audio explanations. AI-powered voice synthesis that makes your markdown sound human.",
+      techStack: ["Python", "OpenAI TTS", "Docker", "FFmpeg", "Shell"],
+      liveLink: "https://github.com/manishdashsharma/TalkDoc",
       longDescription:
-        "Dev Stack Factory is a comprehensive collection of battle-tested, production-ready full-stack templates designed to accelerate development workflows. The platform provides developers with enterprise-grade architecture, modern tooling, and industry best practices pre-configured and ready to deploy. It eliminates the tedious setup process and enables developers to focus on building innovative solutions with confidence.",
-      rating: 4,
-    },
-    {
-      title: "Secure Repository",
-      description:
-        "A secure backup system utilizing GitHub Actions for automated backups post-merge, ensuring data integrity and safety.",
-      techStack: ["Python-Django", "React", "MongoDB", "GitHub Actions"],
-      longDescription:
-        "Secure Repository provides organizations with a reliable backup solution that automatically creates secure backups after code merges. The system ensures data integrity and provides easy recovery options in case of data loss.",
-      rating: 3,
-    },
-    {
-      title: "Dowell Credit System",
-      description:
-        "A credit handling system for DoWell UX Living Lab's product APIs.",
-      techStack: ["Django", "React", "Razorpay", "Stripe"],
-      longDescription:
-        "Dowell Credit System manages credits for all product API modules in DoWell UX Living Lab. Users can buy credits, activate product APIs before use, and track their transactions efficiently.",
-      rating: 4,
-    },
-    {
-      title: "My Fridge",
-      description:
-        "A smart storage solution that tracks fridge contents and expiry dates using QR codes.",
-      techStack: ["Node.js", "BullMQ", "Flutter Flow", "MongoDB"],
-      longDescription:
-        "My Fridge helps users manage stored food by assigning master QR codes to containers. The app tracks expiry dates, sends notifications, and helps reduce food waste.",
-      rating: 5,
-    },
-    {
-      title: "College Finder Bot",
-      description:
-        "A Python bot that helps users find nearby colleges based on location and course interests.",
-      techStack: ["Python", "NLP", "Geopy", "Flask"],
-      liveLink: "https://github.com/manishdashsharma/college-finder-bot",
-      longDescription:
-        "College Finder Bot is a Python script designed to help users discover nearby colleges based on their location and course preferences. The bot leverages natural language processing (NLP) to interpret user queries and utilizes geospatial calculations to determine proximity to relevant institutions, providing accurate and personalized results.",
-      rating: 4,
+        "Documentation doesn't have to be a chore. TalkDoc transforms your markdown files into professional audio explanations that sound like a knowledgeable colleague walking you through concepts—not a robot reading text. With 6 different AI voices, intelligent markdown parsing that handles code blocks and tables gracefully, and Docker-powered audio processing, TalkDoc makes technical documentation accessible for commutes, workouts, or anyone who learns better by listening.",
     },
   ];
 
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const visibleProjects = showAll ? projectsData : projectsData.slice(0, 9);
 
-  const handleViewMore = () => {
-    // Show 6 more projects when the button is clicked
-    setVisibleProjects((prev) => Math.min(prev + 6, projectsData.length));
-  };
+  const sectionRef = useRef<HTMLDivElement>(null);
 
   return (
     <section
@@ -413,15 +271,15 @@ const Projects: React.FC = () => {
         <div className="mb-20 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div>
             <p className="text-xs font-mono font-bold text-coral tracking-widest uppercase mb-3">
-              /03 — Case Studies
+              /04 — Case Studies
             </p>
             <h2 className="font-display text-4xl md:text-6xl tracking-tight">
-              Selected Work
+              {showAll ? "All Projects" : "Selected Work"}
             </h2>
           </div>
           <p className="max-w-md text-ink/70 leading-relaxed">
-            {projectsData.length}+ shipped projects spanning full-stack
-            development, AI systems, and scalable cloud infrastructure.
+            Client products running in production, and open-source tools
+            you can install and run yourself.
           </p>
         </div>
 
@@ -429,7 +287,7 @@ const Projects: React.FC = () => {
           ref={ref}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          {projectsData.slice(0, visibleProjects).map((project, index) => (
+          {visibleProjects.map((project, index) => (
             <div
               key={project.title}
               className={cn(
@@ -446,18 +304,17 @@ const Projects: React.FC = () => {
                 liveLink={project.liveLink}
                 clientMessage={project.clientMessage}
                 longDescription={project.longDescription}
-                rating={project.rating}
               />
             </div>
           ))}
         </div>
 
-        {visibleProjects < projectsData.length && (
+        {!showAll && (
           <div className="mt-16 text-center">
-            <button className="brutal-btn" onClick={handleViewMore}>
-              View More
-              <ChevronDown size={16} />
-            </button>
+            <Link to="/work" className="brutal-btn">
+              View All Work
+              <ArrowRight size={16} />
+            </Link>
           </div>
         )}
       </div>
